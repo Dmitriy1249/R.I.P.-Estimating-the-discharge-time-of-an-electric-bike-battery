@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Оценка времени разряда аккумулятора электровелосипеда{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="{% url 'riding_modes_list' %}" class="header-logo">
+                <h1 class="header-title">Оценка времени разряда аккумулятора электровелосипеда</h1>
+            </a>
+            <nav class="header-nav">
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
+

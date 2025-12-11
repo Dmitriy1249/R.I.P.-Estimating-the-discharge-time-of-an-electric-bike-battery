@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ riding_mode.name }} - Оценка времени разряда аккумулятора электровелосипеда{% endblock %}
+
+{% block content %}
+<div class="riding-mode-detail-container">
+    <div class="riding-mode-detail-content">
+        <div class="riding-mode-detail-image-section">
+            <img src="{{ riding_mode.image_url }}" alt="{{ riding_mode.name }}" class="riding-mode-detail-image" onerror="this.src='/static/images/placeholder.png'">
+        </div>
+        <div class="riding-mode-detail-info-section">
+            <h2 class="riding-mode-detail-name">{{ riding_mode.name }}</h2>
+            <p class="riding-mode-detail-speed">Скорость: {{ riding_mode.speed_range }} км/ч</p>
+            <div class="riding-mode-detail-description">
+                <p>{{ riding_mode.description }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

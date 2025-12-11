@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Оценка батареи #{{ estimate.id }} - Оценка времени разряда аккумулятора электровелосипеда{% endblock %}
+
+{% block content %}
+<div class="estimate-detail-container">
+    <h2 class="estimate-detail-title">Оценка батареи #{{ estimate.id }}</h2>
+    
+    <div class="estimate-fields">
+        <div class="estimate-field">
+            <label class="estimate-field-label">Название поездки:</label>
+            <div class="estimate-field-input-wrapper">
+                <input type="text" class="estimate-field-input estimate-field-input-text" value="{{ estimate.trip_name }}" disabled>
+            </div>
+        </div>
+        <div class="estimate-field">
+            <label class="estimate-field-label">Перепад высот:</label>
+            <div class="estimate-field-input-wrapper">
+                <input type="number" class="estimate-field-input" value="{{ estimate.elevation_change }}" disabled>
+                <span class="estimate-field-unit">м</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="estimate-riding-modes">
+        <div class="estimate-table-header-card">
+            <div class="estimate-table-header">
+                <div class="estimate-table-header-cell">Название</div>
+                <div class="estimate-table-header-cell">Скорость</div>
+                <div class="estimate-table-header-cell">Расстояние</div>
+            </div>
+        </div>
+        <div class="estimate-table-body">
+            {% for estimate_mode in estimate.riding_modes %}
+            <div class="estimate-table-row">
+                <div class="estimate-table-cell">
+                    <div class="estimate-mode-image-small">
+                        <img src="{{ estimate_mode.image_url }}" alt="{{ estimate_mode.name }}" class="estimate-mode-img" onerror="this.src='/static/images/placeholder.png'">
+                    </div>
+                    <span class="estimate-mode-name">{{ estimate_mode.name }}</span>
+                </div>
+                <div class="estimate-table-cell">Скорость: {{ estimate_mode.speed_range }} км/ч</div>
+                <div class="estimate-table-cell">{{ estimate_mode.distance }} км</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="estimate-result-card">
+        <div class="estimate-result-label">Прогнозируемый расход заряда:</div>
+        <div class="estimate-result-content">
+            <div class="estimate-result-value">{{ estimate.predicted_consumption }} мАч</div>
+            <div class="estimate-result-distance">Общее расстояние: {{ total_distance }} км</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
