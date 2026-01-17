@@ -1,0 +1,242 @@
+{
+	"info": {
+		"_postman_id": "lab4-demo-collection",
+		"name": "Electrobike API - Lab 4",
+		"description": "Коллекция для демонстрации порядка показа лабораторной работы 4: аутентификация, авторизация и права доступа",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. POST логин (создатель)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Сохраняем куки из ответа",
+							"const cookies = pm.response.headers.get('Set-Cookie');",
+							"if (cookies) {",
+							"    pm.environment.set('session_cookie', cookies);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"username\": \"creator_user\",\n    \"password\": \"password123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/users/login/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "login", ""]
+				},
+				"description": "Аутентификация пользователя-создателя. После выполнения используйте куки из вкладки Application браузера или из ответа для последующих запросов."
+			}
+		},
+		{
+			"name": "2. POST логин (модератор)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Сохраняем куки из ответа",
+							"const cookies = pm.response.headers.get('Set-Cookie');",
+							"if (cookies) {",
+							"    pm.environment.set('moderator_session_cookie', cookies);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"username\": \"moderator\",\n    \"password\": \"password123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/users/login/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "login", ""]
+				},
+				"description": "Аутентификация модератора (is_staff=True). Используйте куки для последующих запросов модератора."
+			}
+		},
+		{
+			"name": "3. GET список заявок без авторизации (401/403)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", ""]
+				},
+				"description": "Запрос списка заявок без авторизации. Ожидается 401 Unauthorized или 403 Forbidden."
+			}
+		},
+		{
+			"name": "4. GET список заявок (создатель - только его заявки)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Cookie",
+						"value": "{{session_cookie}}",
+						"description": "Используйте куки из браузера (вкладка Application) или из переменной окружения после логина"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", ""]
+				},
+				"description": "Запрос списка заявок с авторизацией создателя. Ожидается список только его заявок (исключая черновики и удаленные)."
+			}
+		},
+		{
+			"name": "5. PUT moderate заявки (создатель - 403)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Cookie",
+						"value": "{{session_cookie}}",
+						"description": "Куки создателя"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"status\": \"completed\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/moderate/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "moderate", ""]
+				},
+				"description": "Попытка завершить заявку создателем. Ожидается 403 Forbidden, так как только модератор может завершать заявки."
+			}
+		},
+		{
+			"name": "6. PUT moderate заявки (модератор - успех)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Cookie",
+						"value": "{{moderator_session_cookie}}",
+						"description": "Куки модератора"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"status\": \"completed\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/moderate/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "moderate", ""]
+				},
+				"description": "Завершение заявки модератором. Ожидается успешный ответ (200) с обновленными полями заявки, включая predicted_consumption и moderator."
+			}
+		},
+		{
+			"name": "7. GET список заявок (модератор - все заявки)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Cookie",
+						"value": "{{moderator_session_cookie}}",
+						"description": "Куки модератора"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", ""]
+				},
+				"description": "Запрос списка заявок с авторизацией модератора. Ожидается список всех заявок (не только создателя, но всех пользователей)."
+			}
+		},
+		{
+			"name": "8. GET активные сессии (модератор)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Cookie",
+						"value": "{{moderator_session_cookie}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8000/api/users/active-sessions/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "active-sessions", ""]
+				},
+				"description": "Получить все активные сессии с логинами пользователей через Lua скрипт. Доступно только модераторам. Отдельный endpoint, не входит в UserViewSet."
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "session_cookie",
+			"value": "",
+			"type": "string",
+			"description": "Куки сессии создателя. Скопируйте из браузера (вкладка Application) после логина через Swagger или используйте значение из переменной окружения."
+		},
+		{
+			"key": "moderator_session_cookie",
+			"value": "",
+			"type": "string",
+			"description": "Куки сессии модератора. Скопируйте из браузера после логина модератора через Swagger."
+		}
+	]
+}

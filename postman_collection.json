@@ -1,0 +1,421 @@
+{
+	"info": {
+		"_postman_id": "ebike-api-collection",
+		"name": "Electrobike API - Lab 3",
+		"description": "Коллекция запросов для тестирования REST API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. GET список заявок (с фильтрами)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/?status=formed&formed_at__gte=2024-01-01",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", ""],
+					"query": [
+						{
+							"key": "status",
+							"value": "formed"
+						},
+						{
+							"key": "formed_at__gte",
+							"value": "2024-01-01"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "2. GET иконки корзины",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/cart-icon/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "cart-icon", ""]
+				}
+			}
+		},
+		{
+			"name": "3. DELETE заявки (если есть)",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/delete-bike-charge/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "delete-bike-charge", ""]
+				}
+			}
+		},
+		{
+			"name": "4. GET список услуг (с фильтром)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/riding-modes/?name=eco&status=active",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "riding-modes", ""],
+					"query": [
+						{
+							"key": "name",
+							"value": "eco"
+						},
+						{
+							"key": "status",
+							"value": "active"
+						}
+					]
+				}
+			}
+		},
+		{
+			"name": "5. POST новой услуги",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Test Mode\",\n    \"description\": \"Test description\",\n    \"average_speed\": 25,\n    \"status\": \"active\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/riding-modes/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "riding-modes", ""]
+				}
+			}
+		},
+		{
+			"name": "6. POST изображения к услуге",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "image",
+							"type": "file",
+							"src": []
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/riding-modes/1/image/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "riding-modes", "1", "image", ""]
+				}
+			}
+		},
+		{
+			"name": "7. POST добавление услуги в заявку",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/riding-modes/1/add-to-bike-charge/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "riding-modes", "1", "add-to-bike-charge", ""]
+				}
+			}
+		},
+		{
+			"name": "8. POST добавление другой услуги в заявку",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/riding-modes/2/add-to-bike-charge/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "riding-modes", "2", "add-to-bike-charge", ""]
+				}
+			}
+		},
+		{
+			"name": "9. GET иконки корзины",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/cart-icon/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "cart-icon", ""]
+				}
+			}
+		},
+		{
+			"name": "10. GET заявки (из 2 услуг)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", ""]
+				}
+			}
+		},
+		{
+			"name": "11. PUT изменение поля м-м",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"distance\": 50\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/modes/1/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "4", "modes", "1", ""]
+				}
+			}
+		},
+		{
+			"name": "12. PUT изменение заявки",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"trip_name\": \"Обновленная поездка\",\n    \"elevation_change\": 300\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/update-bike-charge/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "update-bike-charge", ""]
+				}
+			}
+		},
+		{
+			"name": "13. PUT завершить черновик (показать ошибку)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"status\": \"completed\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/moderate/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "moderate", ""]
+				}
+			}
+		},
+		{
+			"name": "14. PUT сформировать заявку",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/form/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "form", ""]
+				}
+			}
+		},
+		{
+			"name": "15. PUT завершить сформированную заявку",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"status\": \"completed\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/moderate/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "moderate", ""]
+				}
+			}
+		},
+		{
+			"name": "15a. PUT отклонить сформированную заявку",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"status\": \"rejected\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/bike-charge/1/moderate/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "bike-charge", "1", "moderate", ""]
+				}
+			}
+		},
+		{
+			"name": "16. POST регистрация пользователя",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"username\": \"newuser\",\n    \"email\": \"newuser@example.com\",\n    \"password\": \"password123\",\n    \"first_name\": \"New\",\n    \"last_name\": \"User\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/users/register/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "register", ""]
+				}
+			}
+		},
+		{
+			"name": "17. GET полей пользователя",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/users/me/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "me", ""]
+				}
+			}
+		},
+		{
+			"name": "18. PUT пользователя",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"updated@example.com\",\n    \"first_name\": \"Updated\",\n    \"last_name\": \"Name\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/users/me/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "me", ""]
+				}
+			}
+		},
+		{
+			"name": "19. POST логин (заглушка)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/users/login/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "login", ""]
+				}
+			}
+		},
+		{
+			"name": "20. POST логаут (заглушка)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/users/logout/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "users", "logout", ""]
+				}
+			}
+		},
+		{
+			"name": "21. GET одна услуга",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8000/api/riding-modes/1/",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8000",
+					"path": ["api", "riding-modes", "1", ""]
+				}
+			}
+		}
+	]
+}
+

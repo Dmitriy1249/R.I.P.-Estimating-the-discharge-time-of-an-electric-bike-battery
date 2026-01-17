@@ -1,6 +1,23 @@
 version: '3.8'
 
 services:
+  db:
+    image: postgres:15-alpine
+    container_name: ebike-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ebike_db
+      POSTGRES_USER: ebike_user
+      POSTGRES_PASSWORD: ebike_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ebike_user -d ebike_db"]
+      interval: 3s
+      timeout: 2s
+      retries: 3
+
   minio:
     image: minio/minio:latest
     container_name: ebike-minio
@@ -15,10 +32,23 @@ services:
       - minio_data:/data
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
-      interval: 30s
-      timeout: 20s
+      interval: 5s
+      timeout: 3s
       retries: 3
-      start_period: 10s
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    container_name: ebike-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 3
 
   web:
     build: .
@@ -33,13 +63,24 @@ services:
       - MINIO_SECRET_KEY=minioadmin
       - MINIO_BUCKET_NAME=ebike-images
       - MINIO_USE_SSL=False
+      - DB_NAME=ebike_db
+      - DB_USER=ebike_user
+      - DB_PASSWORD=ebike_password
+      - DB_HOST=db
+      - DB_PORT=5432
     volumes:
       - .:/app
     depends_on:
+      db:
+        condition: service_healthy
       minio:
         condition: service_healthy
-    command: sh -c "python manage.py collectstatic --noinput && python manage.py init_minio && python manage.py runserver 0.0.0.0:8000"
+      redis:
+        condition: service_healthy
+    command: sh -c "python manage.py collectstatic --noinput && python manage.py init_minio && python manage.py makemigrations ebike && python manage.py migrate && python manage.py load_initial_data && python manage.py runserver 0.0.0.0:8000"
 
 volumes:
   minio_data:
+  postgres_data:
+  redis_data:
 

@@ -10,7 +10,7 @@
         </div>
         <div class="riding-mode-detail-info-section">
             <h2 class="riding-mode-detail-name">{{ riding_mode.name }}</h2>
-            <p class="riding-mode-detail-speed">Скорость: {{ riding_mode.speed_range }} км/ч</p>
+            <p class="riding-mode-detail-speed">Средняя скорость: {{ riding_mode.average_speed }} км/ч</p>
             <div class="riding-mode-detail-description">
                 <p>{{ riding_mode.description }}</p>
             </div>
@@ -18,5 +18,6 @@
     </div>
 </div>
 {% endblock %}
+
 
 

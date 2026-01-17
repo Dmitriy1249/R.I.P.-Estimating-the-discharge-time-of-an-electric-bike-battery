@@ -17,11 +17,20 @@
                 <span class="cart-count">{{ estimate_modes_count }}</span>
                 {% endif %}
             </a>
+            {% else %}
+            <div class="cart-icon-link-empty" title="Корзина пуста">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="7" width="18" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <path d="M6 7V5C6 3.89543 6.89543 3 8 3H16C17.1046 3 18 3.89543 18 5V7" stroke="currentColor" stroke-width="2"/>
+                    <path d="M20 11H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M4 11H6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
             {% endif %}
             <input 
                 type="text" 
                 name="mode_name" 
-                value="{{ search_query }}" 
+                value="{{ mode_name_query }}" 
                 placeholder="Поиск" 
                 class="search-input"
             >
@@ -36,14 +45,20 @@
                 <div class="riding-mode-image-container">
                     <img src="{{ mode.image_url }}" alt="{{ mode.name }}" class="riding-mode-image" onerror="this.src='/static/images/placeholder.png'">
                 </div>
-                <div class="riding-mode-bottom-section">
-                    <div class="riding-mode-info">
-                        <h3 class="riding-mode-name">{{ mode.name }}</h3>
-                        <p class="riding-mode-speed">Скорость: {{ mode.speed_range }} км/ч</p>
-                    </div>
-                    <div class="riding-mode-button">Подробнее</div>
-                </div>
             </a>
+            <div class="riding-mode-bottom-section">
+                <div class="riding-mode-info">
+                    <h3 class="riding-mode-name">{{ mode.name }}</h3>
+                    <p class="riding-mode-speed">Средняя скорость: {{ mode.average_speed }} км/ч</p>
+                </div>
+                <a href="{% url 'riding_mode_detail' mode.id %}" class="riding-mode-button-link">
+                    <div class="riding-mode-button">Подробнее</div>
+                </a>
+                <form method="post" action="{% url 'add_mode_to_estimate' mode.id %}" class="add-to-cart-form">
+                    {% csrf_token %}
+                    <button type="submit" class="add-to-cart-button">Добавить в корзину</button>
+                </form>
+            </div>
         </div>
         {% empty %}
         <p class="no-riding-modes">Режимы не найдены</p>

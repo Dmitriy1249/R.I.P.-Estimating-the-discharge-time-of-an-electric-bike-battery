@@ -10,13 +10,13 @@
         <div class="estimate-field">
             <label class="estimate-field-label">Название поездки:</label>
             <div class="estimate-field-input-wrapper">
-                <input type="text" class="estimate-field-input estimate-field-input-text" value="{{ estimate.trip_name }}" disabled>
+                <input type="text" class="estimate-field-input estimate-field-input-text" value="{% if estimate.trip_name %}{{ estimate.trip_name }}{% else %}Новая поездка{% endif %}">
             </div>
         </div>
         <div class="estimate-field">
             <label class="estimate-field-label">Перепад высот:</label>
             <div class="estimate-field-input-wrapper">
-                <input type="number" class="estimate-field-input" value="{{ estimate.elevation_change }}" disabled>
+                <input type="number" class="estimate-field-input" value="{% if estimate.elevation_change %}{{ estimate.elevation_change }}{% else %}0{% endif %}">
                 <span class="estimate-field-unit">м</span>
             </div>
         </div>
@@ -39,8 +39,11 @@
                     </div>
                     <span class="estimate-mode-name">{{ estimate_mode.name }}</span>
                 </div>
-                <div class="estimate-table-cell">Скорость: {{ estimate_mode.speed_range }} км/ч</div>
-                <div class="estimate-table-cell">{{ estimate_mode.distance }} км</div>
+                <div class="estimate-table-cell">Средняя скорость: {{ estimate_mode.average_speed }} км/ч</div>
+                <div class="estimate-table-cell">
+                    <input type="number" class="estimate-mode-distance-input" value="{{ estimate_mode.distance }}">
+                    <span class="estimate-mode-distance-unit">км</span>
+                </div>
             </div>
             {% endfor %}
         </div>
@@ -49,10 +52,17 @@
     <div class="estimate-result-card">
         <div class="estimate-result-label">Прогнозируемый расход заряда:</div>
         <div class="estimate-result-content">
-            <div class="estimate-result-value">{{ estimate.predicted_consumption }} мАч</div>
+            <div class="estimate-result-value">{% if estimate.predicted_consumption %}{{ estimate.predicted_consumption }}{% else %}-{% endif %} мАч</div>
             <div class="estimate-result-distance">Общее расстояние: {{ total_distance }} км</div>
         </div>
     </div>
+    
+    {% if estimate.status == 'draft' %}
+    <form method="post" action="{% url 'delete_estimate' estimate.id %}" class="delete-estimate-form">
+        {% csrf_token %}
+        <button type="submit" class="delete-estimate-button">Удалить заявку</button>
+    </form>
+    {% endif %}
 </div>
 {% endblock %}
 
