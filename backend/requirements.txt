@@ -1,0 +1,13 @@
+asgiref==3.11.0
+Django==5.2.8
+sqlparse==0.5.3
+tzdata==2025.2
+minio==7.2.0
+urllib3==2.1.0
+psycopg2-binary==2.9.9
+djangorestframework==3.14.0
+django-cors-headers==4.3.0
+django-redis==5.4.0
+drf-yasg==1.21.7
+gunicorn==21.2.0
+requests==2.32.3

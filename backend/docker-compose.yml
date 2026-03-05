@@ -1,0 +1,107 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: ebike-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ebike_db
+      POSTGRES_USER: ebike_user
+      POSTGRES_PASSWORD: ebike_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ebike_user -d ebike_db"]
+      interval: 3s
+      timeout: 2s
+      retries: 3
+
+  minio:
+    image: minio/minio:latest
+    container_name: ebike-minio
+    ports:
+      - "9001:9000"
+      - "9002:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    container_name: ebike-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 3
+
+  async-service:
+    build:
+      context: ./async_service
+    container_name: ebike-async
+    ports:
+      - "9101:9101"
+    command: uvicorn main:app --host 0.0.0.0 --port 9101
+    environment:
+      - ASYNC_CERT_PATH=/certs/server.crt
+      - ASYNC_SKIP_VERIFY=1
+    volumes:
+      - ./ssl:/certs:ro
+
+  web:
+    build: .
+    container_name: ebike-web
+    ports:
+      - "8000:8000"
+      - "8443:8443"
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-dev-key-change-in-production
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MINIO_BUCKET_NAME=ebike-images
+      - MINIO_USE_SSL=False
+      - MINIO_PUBLIC_URL=http://localhost:9001
+      - DB_NAME=ebike_db
+      - DB_USER=ebike_user
+      - DB_PASSWORD=ebike_password
+      - DB_HOST=db
+      - DB_PORT=5432
+      - FORCE_HTTP=False
+      - ASYNC_SERVICE_URL=http://async-service:9101
+      - ASYNC_MAIN_URL=https://web:8443
+      - ASYNC_SERVICE_TOKEN=ASYNC8KEY
+    volumes:
+      - .:/app
+      - ./ssl:/app/ssl
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      async-service:
+        condition: service_started
+    command: sh -c "python manage.py collectstatic --noinput && python manage.py init_minio && python manage.py makemigrations ebike && python manage.py migrate && python manage.py load_initial_data && if [ \"$$FORCE_HTTP\" != \"True\" ] && [ -f /app/ssl/server.crt ] && [ -f /app/ssl/server.key ]; then gunicorn --bind 0.0.0.0:8443 --keyfile /app/ssl/server.key --certfile /app/ssl/server.crt --workers 4 --timeout 120 ebike_web.wsgi:application; else python manage.py runserver 0.0.0.0:8000; fi"
+
+volumes:
+  minio_data:
+  postgres_data:
+  redis_data:
